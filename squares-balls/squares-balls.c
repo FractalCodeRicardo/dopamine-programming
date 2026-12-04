@@ -17,6 +17,7 @@ typedef struct{
   Color color;
   bool empty;
   int life;
+  Sound sound;
 } Square;
 
 typedef struct{ 
@@ -35,16 +36,55 @@ Balls balls;
 float squareSize;
 float ballSize;
 
-Sound sound;
+Sound sounds[7];
+// Original palette I change it for catppuccin palette
+// Color RandomColor() {
+//   Color colors[] = {
+//     GREEN, YELLOW, RED, BLUE, PURPLE,
+//     ORANGE, BROWN, SKYBLUE, DARKPURPLE, MAGENTA
+//   };
+//
+//   int index = GetRandomValue(0, 9);
+//   return colors[index];
+// }
 
 Color RandomColor() {
-  Color colors[] = {
-    GREEN, YELLOW, RED, BLUE, PURPLE,
-    ORANGE, BROWN, SKYBLUE, DARKPURPLE, MAGENTA
-  };
+ static const Color colors[] = {
+      { 220, 138, 120, 255 }, // Rosewater
+      { 221, 120, 120, 255 }, // Flamingo
+      { 234, 118, 203, 255 }, // Pink
+      { 136,  57, 239, 255 }, // Mauve
+      { 210,  15,  57, 255 }, // Red
+                              //
+      { 230,  69,  83, 255 }, // Maroon
+      { 254, 100,  11, 255 }, // Peach
+      { 223, 142,  29, 255 }, // Yellow
+      {  64, 160,  43, 255 }, // Green
+      {  23, 146, 153, 255 }, // Teal
+                              //
+      {   4, 165, 229, 255 }, // Sky
+      {  32, 159, 181, 255 }, // Sapphire
+      {  30, 102, 245, 255 }, // Blue
+      { 114, 135, 253, 255 }, // Lavender
+    };  
+    return colors[GetRandomValue(0, 15)];
+}
 
-  int index = GetRandomValue(0, 9);
-  return colors[index];
+void InitSounds() {
+    const char *notes[] = {
+        "a1.wav", "b1.wav", "c1.wav", "d1.wav",
+        "e1.wav", "f1.wav", "g1.wav"
+    };
+
+    for (int i = 0; i < 7; i++) {
+        sounds[i] = LoadSound(notes[i]);
+        SetSoundVolume(sounds[1], 0.1);
+    }
+}
+
+Sound RandomSound() {
+    int index = GetRandomValue(0, 6);
+    return sounds[index];
 }
 
 Vector2 RandomDir() {
@@ -83,7 +123,8 @@ void InitSquares() {
         } ,
         RandomColor(),
         empty,
-        5
+        5,
+        RandomSound()
       };
 
       squares.size++;
@@ -147,7 +188,7 @@ void Draw() {
 }
 
 void ChangeSquareColor(Square *s) {
-  s -> color.a = s -> color.a - 10;
+  s -> color.a = s -> color.a - 50;
 }
 
 void AddBall(Vector2 pos) {
@@ -204,7 +245,7 @@ void HandleCollision(Ball *b) {
       AddBall(b -> pos);
     }
 
-    PlaySound(sound);
+    PlaySound(s -> sound);
 
     return;
 
@@ -225,16 +266,16 @@ void Update() {
 
 int main() {
   SetRandomSeed(time(NULL));
-  Init();
-  SetTargetFPS(200);
+  SetTargetFPS(100);
   InitAudioDevice();
-  sound = LoadSound("jump.wav");
-  SetSoundVolume(sound, 0.1f);
+  InitSounds();
+  Init();
   InitWindow(screenSize, screenSize, "Squares/Balls");
 
   while(!WindowShouldClose()) {
     BeginDrawing();
-    ClearBackground(BLACK);
+    // ClearBackground(BLACK);
+    DrawRectangle(0,0,800,800, Fade(DARKPURPLE, 0.15f));
     Draw();
     Update();
     EndDrawing();
