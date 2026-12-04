@@ -89,9 +89,7 @@ void InitSquares() {
       squares.size++;
     }
   }
-
 }
-
 
 void InitBalls() {
   ballSize = (screenSize / gridSize) / 2;
@@ -165,7 +163,6 @@ void AddBall(Vector2 pos) {
   balls.size ++;
 }
 
-
 void HandleCollision(Ball *b) {
 
   Rectangle ballRect = (Rectangle) {
@@ -227,11 +224,8 @@ void Update() {
 }
 
 int main() {
-
   SetRandomSeed(time(NULL));
-
   Init();
-
   SetTargetFPS(200);
   InitAudioDevice();
   sound = LoadSound("jump.wav");
@@ -245,6 +239,5 @@ int main() {
     Update();
     EndDrawing();
   }
-
   CloseWindow();
 }
